@@ -2,7 +2,6 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
-import { LiveTimeTerminal } from "@/components/common/LiveTimeTerminal";
 import { useItems } from "@/hooks/useItems";
 import { usePreferences } from "@/hooks/usePreferences";
 import { loadSession } from "@/services/session";
@@ -50,6 +49,13 @@ export function DashboardView() {
 
   const [draft, setDraft] = useState("");
   const [adding, setAdding] = useState(false);
+  // Live clock for the terminal-style time shown in the greeting header.
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // --- Focus timer -------------------------------------------------------
   const focusMinutes = prefs.focus.focusMinutes;
@@ -171,6 +177,12 @@ export function DashboardView() {
   return (
     <div className="px-[clamp(20px,2.5vw,32px)] py-[clamp(20px,3vh,32px)]">
       {/* Greeting */}
+      <div className="flex items-center gap-2">
+        <span className="shrink-0 text-[13px] text-muted">kivo@KIVO:~$</span>
+        <span className="min-w-0 font-mono text-[15px] text-foreground">
+          {now.toLocaleTimeString(undefined, { hour12: true })}
+        </span>
+      </div>
       <p className="text-[13px] text-muted">
         {new Date().toLocaleDateString(undefined, {
           weekday: "long",
@@ -289,8 +301,6 @@ export function DashboardView() {
 
         {/* Right column */}
         <div className="flex flex-col gap-6">
-          <LiveTimeTerminal />
-
           <section className="rounded-card border border-line bg-surface px-7 py-6">
             <h2 className="text-base font-semibold text-foreground">
               Focus session

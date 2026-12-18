@@ -509,7 +509,7 @@ export function SettingsView() {
                 {APP_NAME} desktop
               </h3>
               <p className="mt-1.5 text-sm text-subtle">
-                Local-first productivity workspace for Windows.
+                Productivity workspace for Windows.
               </p>
               <div className="mt-4 h-px w-full bg-line/40" />
               <ul className="mt-2 divide-y divide-line/30">
