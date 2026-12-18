@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
 import { useItems } from "@/hooks/useItems";
 import { usePreferences } from "@/hooks/usePreferences";
+import { useAmbientSound } from "@/hooks/useAmbientSound";
 import type { FocusSessionData } from "@shared/types";
 
 function todayISO(): string {
@@ -29,6 +30,10 @@ export function FocusStudioView() {
   const focusSeconds = (prefs.focus.focusMinutes ?? 25) * 60;
   const [remaining, setRemaining] = useState(focusSeconds);
   const [running, setRunning] = useState(false);
+
+  // Ambient sound plays only while the session is running AND the
+  // "Ambient sound" preference is on.
+  useAmbientSound(prefs.focus.ambientSounds && running);
 
   useEffect(() => {
     if (!running) return;

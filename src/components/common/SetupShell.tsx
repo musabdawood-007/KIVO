@@ -89,7 +89,7 @@ export function SetupShell({
         <StepIndicator current={step} />
       </div>
 
-      <div className="mt-[clamp(18px,4vh,44px)] grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] grid-cols-[1.8fr_1fr] gap-[clamp(16px,2.5vw,36px)]">
+      <div className="mt-[clamp(18px,4vh,44px)] grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] grid-cols-[2fr_1fr] gap-[clamp(16px,2.5vw,36px)]">
         <div className="no-scrollbar min-h-0 overflow-y-auto rounded-card border border-line bg-surface p-[clamp(20px,2.4vw,32px)]">
           {children}
         </div>
