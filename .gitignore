@@ -1,0 +1,25 @@
+# Secrets — never commit (Turso/Google credentials, updater keys)
+.env
+.env.*
+!.env.example
+*.key
+*.key.pass
+
+# Dependencies & build output
+node_modules/
+dist/
+src-tauri/target/
+release/
+
+# Generated installer artifacts (uploaded to GitHub Releases instead)
+src-tauri/target/release/bundle/
+
+# Editors / OS
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local test captures
+screenshots/*.tmp.png

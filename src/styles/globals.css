@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@import "./theme.css";
+@import "./animations.css";
+
+/*
+ * Global stylesheet entry point.
+ * - Imports Tailwind CSS (v4 pipeline), the design tokens (theme.css) and the
+ *   shared keyframes (animations.css) so Tailwind can process all of them.
+ * - Loads base element resets and typography defaults.
+ * Component-level styles belong in the components, not here.
+ */
+
+@layer utilities {
+  /*
+   * Hides the scrollbar while keeping the content scrollable — used on the
+   * setup cards, which are sized to fit the window (the scrollbar was pure
+   * noise at every supported resolution).
+   */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /*
+   * Fixed dark plate behind brand artwork. The KIVO logo pack is white
+   * text on a transparent background, so it needs a dark backing that
+   * stays identical in the light and dark themes.
+   */
+  .brand-plate {
+    background-color: #0b0b14;
+  }
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+/*
+ * Short-viewport tightening for the auth shell (Welcome, Setup, Unlock).
+ * Only applies below 800px of height, so the reference layout at 1440x960
+ * stays pixel-identical to Figma. Unlayered rules intentionally override
+ * the Tailwind utilities set on the same elements.
+ */
+@media (max-height: 800px) {
+  .auth-screen {
+    padding-top: 24px;
+    padding-bottom: 16px;
+  }
+
+  .auth-main {
+    margin-top: clamp(20px, 4vh, 32px);
+  }
+
+  .auth-footer {
+    margin-top: clamp(14px, 3vh, 20px);
+  }
+}

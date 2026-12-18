@@ -1,0 +1,30 @@
+/*
+ * Shared animation definitions.
+ *
+ * Framer Motion is the preferred way to animate React components. These CSS
+ * keyframes are reserved for pure-CSS effects (loading spinners, simple
+ * transitions) that should not cost a JS runtime.
+ */
+
+@keyframes kivo-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kivo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-fade-in {
+  animation: kivo-fade-in 0.25s ease-out both;
+}
+
+.animate-spin-slow {
+  animation: kivo-spin 1.2s linear infinite;
+}

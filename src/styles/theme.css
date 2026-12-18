@@ -1,0 +1,110 @@
+/*
+ * Design tokens — KIVO.
+ *
+ * Sampled directly from the Figma exports (1440x960):
+ *   background/cards : #000000 (pure black)
+ *   card borders     : 1px solid #FFFFFF
+ *   primary accent   : #2563EB
+ *   muted text       : #737373
+ *
+ * Components consume these through utilities such as `bg-background`,
+ * `text-muted`, `border-line` or `bg-primary`.
+ *
+ * THEMING
+ * -------
+ * `@theme` below declares the DEFAULT (dark) palette as CSS variables.
+ * Runtime theming works because Tailwind v4 utilities reference the variable
+ * (`var(--color-background)`), never a baked-in value — so overriding the
+ * variable on `:root` repaints every component instantly.
+ *
+ *   <html data-theme="light|dark" data-accent="blue|cream|coral|jade">
+ *
+ * The theme/accent selectors MUST stay in this file (plain CSS, not
+ * `@theme`) so they keep a higher specificity than `:root`.
+ */
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* --- Dark palette (default, matches Figma) --- */
+  --color-background: #000000;
+  --color-surface: #000000;
+  --color-line: #ffffff;
+  --color-line-dim: #333333;
+
+  --color-foreground: #ffffff;
+  --color-muted: #737373;
+  --color-subtle: #a3a3a3;
+
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-foreground: #ffffff;
+
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+
+  /* --- Semantic overlays (theme-aware: swap per theme below) --- */
+  --color-hover: rgb(255 255 255 / 0.1); /* hover wash on rows/buttons */
+  --color-sunken: rgb(255 255 255 / 0.04); /* selected row background */
+  --color-track: rgb(255 255 255 / 0.85); /* progress bar track */
+  --color-edge: rgb(255 255 255 / 0.8); /* outline button border */
+
+  --radius-card: 0.875rem;
+  --radius-control: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+ * Theme overrides — applied to <html> by src/services/preferences.ts
+ * ------------------------------------------------------------------------ */
+
+:root {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-line: #000000;
+  --color-line-dim: #d4d4d4;
+
+  --color-foreground: #0a0a0a;
+  --color-muted: #737373;
+  --color-subtle: #525252;
+
+  --color-hover: rgb(0 0 0 / 0.06);
+  --color-sunken: rgb(0 0 0 / 0.04);
+  --color-track: rgb(0 0 0 / 0.15);
+  --color-edge: rgb(0 0 0 / 0.75);
+}
+
+/* --------------------------------------------------------------------------
+ * Accent overrides — the brand colour used by buttons, links, active states.
+ * Each accent carries its own hover shade and readable foreground.
+ * ------------------------------------------------------------------------ */
+
+:root[data-accent="blue"] {
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-foreground: #ffffff;
+}
+
+:root[data-accent="cream"] {
+  --color-primary: #f5efd9;
+  --color-primary-hover: #e8dfc4;
+  --color-primary-foreground: #171717;
+}
+
+:root[data-accent="coral"] {
+  --color-primary: #f26a4b;
+  --color-primary-hover: #d9553a;
+  --color-primary-foreground: #ffffff;
+}
+
+:root[data-accent="jade"] {
+  --color-primary: #2fbf71;
+  --color-primary-hover: #26a15e;
+  --color-primary-foreground: #ffffff;
+}
