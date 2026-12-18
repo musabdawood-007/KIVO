@@ -1,7 +1,9 @@
 import { ArrowUpRight, Plus } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
+import { LiveClock } from "@/components/common/LiveClock";
+import { FocusSessionCard } from "@/components/common/FocusSessionCard";
 import { useItems } from "@/hooks/useItems";
 import { usePreferences } from "@/hooks/usePreferences";
 import { loadSession } from "@/services/session";
@@ -26,12 +28,6 @@ function formatMinutes(total: number): string {
   return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
 }
 
-function formatClock(seconds: number): string {
-  const minutes = Math.floor(seconds / 60);
-  const rest = seconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
-}
-
 /**
  * Screen 07 — Dashboard.
  *
@@ -49,47 +45,11 @@ export function DashboardView() {
 
   const [draft, setDraft] = useState("");
   const [adding, setAdding] = useState(false);
-  // Live clock for the terminal-style time shown in the greeting header.
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  // --- Focus timer -------------------------------------------------------
-  const focusMinutes = prefs.focus.focusMinutes;
-  const [remaining, setRemaining] = useState(focusMinutes * 60);
-  const [running, setRunning] = useState(false);
-
-  useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(
-      () => setRemaining((value) => Math.max(0, value - 1)),
-      1000,
-    );
-    return () => window.clearInterval(id);
-  }, [running]);
 
   const sessionsToday = useMemo(() => {
     const key = todayKey();
     return sessions.items.filter((item) => item.data.date === key).length;
   }, [sessions.items]);
-
-  useEffect(() => {
-    if (!running || remaining > 0) return;
-    // Session complete — persist it so Analytics and the chart pick it up.
-    setRunning(false);
-    setRemaining(focusMinutes * 60);
-    void sessions.create({
-      minutes: focusMinutes,
-      date: todayKey(),
-      label: "Deep work",
-    });
-    // `sessions.create` identity changes with the store snapshot; running the
-    // effect once per completed countdown is what matters here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remaining, running, focusMinutes]);
 
   // --- Derived numbers ---------------------------------------------------
   const doneTasks = tasks.items.filter((item) => item.data.status === "done").length;
@@ -171,18 +131,23 @@ export function DashboardView() {
     });
   }
 
+  // Called by FocusSessionCard when its countdown finishes — persists
+  // the completed "Deep work" session.
+  function handleFocusComplete() {
+    void sessions.create({
+      minutes: prefs.focus.focusMinutes,
+      date: todayKey(),
+      label: "Deep work",
+    });
+  }
+
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   return (
     <div className="px-[clamp(20px,2.5vw,32px)] py-[clamp(20px,3vh,32px)]">
       {/* Greeting */}
-      <div className="flex items-center gap-2">
-        <span className="shrink-0 text-[13px] text-muted">kivo@KIVO:~$</span>
-        <span className="min-w-0 font-mono text-[15px] text-foreground">
-          {now.toLocaleTimeString(undefined, { hour12: true })}
-        </span>
-      </div>
+      <LiveClock />
       <p className="text-[13px] text-muted">
         {new Date().toLocaleDateString(undefined, {
           weekday: "long",
@@ -301,40 +266,12 @@ export function DashboardView() {
 
         {/* Right column */}
         <div className="flex flex-col gap-6">
-          <section className="rounded-card border border-line bg-surface px-7 py-6">
-            <h2 className="text-base font-semibold text-foreground">
-              Focus session
-            </h2>
-            <p className="mt-1.5 text-[13px] text-muted">
-              Deep work · {focusMinutes} minute session · session{" "}
-              {sessionsToday + 1} of {prefs.focus.sessionsBeforeLongBreak}
-            </p>
-
-            <div className="mt-5 flex items-center justify-between">
-              <span className="text-[34px] font-semibold leading-none tracking-tight text-foreground">
-                {formatClock(remaining)}
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => setRunning((value) => !value)}
-                  className="min-w-[132px]"
-                >
-                  {running ? "Pause session" : remaining === focusMinutes * 60 ? "Start focus" : "Resume session"}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    setRunning(false);
-                    setRemaining(focusMinutes * 60);
-                  }}
-                >
-                  Reset
-                </Button>
-              </div>
-            </div>
-          </section>
+          <FocusSessionCard
+            focusMinutes={prefs.focus.focusMinutes}
+            sessionsToday={sessionsToday}
+            sessionsBeforeLongBreak={prefs.focus.sessionsBeforeLongBreak}
+            onComplete={handleFocusComplete}
+          />
 
           <section className="rounded-card border border-line bg-surface px-7 py-6">
             <h2 className="text-base font-semibold text-foreground">

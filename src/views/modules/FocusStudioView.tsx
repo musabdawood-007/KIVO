@@ -1,22 +1,17 @@
 import { BellOff, Music, Search, Timer } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ModulePage } from "@/components/module/ModulePage";
-import { Button } from "@/components/ui/Button";
+import { FocusTimer } from "@/components/common/FocusTimer";
 import { Toggle } from "@/components/ui/Toggle";
 import { useItems } from "@/hooks/useItems";
 import { usePreferences } from "@/hooks/usePreferences";
-import { useAmbientSound } from "@/hooks/useAmbientSound";
 import type { FocusSessionData } from "@shared/types";
 
 function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function formatClock(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
+
 
 /**
  * Screen 12 — Focus Studio.
@@ -28,33 +23,6 @@ export function FocusStudioView() {
   const { prefs, set } = usePreferences();
 
   const focusSeconds = (prefs.focus.focusMinutes ?? 25) * 60;
-  const [remaining, setRemaining] = useState(focusSeconds);
-  const [running, setRunning] = useState(false);
-
-  // Ambient sound plays only while the session is running AND the
-  // "Ambient sound" preference is on.
-  useAmbientSound(prefs.focus.ambientSounds && running);
-
-  useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(
-      () => setRemaining((value) => Math.max(0, value - 1)),
-      1000,
-    );
-    return () => window.clearInterval(id);
-  }, [running]);
-
-  useEffect(() => {
-    if (!running || remaining > 0) return;
-    setRunning(false);
-    // Persist the finished session.
-    void sessions.create({
-      minutes: prefs.focus.focusMinutes,
-      date: todayISO(),
-      label: "Deep work",
-    });
-    setRemaining(focusSeconds);
-  }, [remaining, running, focusSeconds, prefs.focus.focusMinutes, sessions]);
 
   const totalMinutes = useMemo(
     () => sessions.items.reduce((sum, item) => sum + (item.data.minutes ?? 0), 0),
@@ -65,6 +33,16 @@ export function FocusStudioView() {
     () => sessions.items.filter((item) => item.data.date === todayISO()),
     [sessions.items],
   );
+
+  // Called by FocusTimer when its countdown finishes — persists the
+  // completed "Deep work" session.
+  function handleFocusComplete() {
+    void sessions.create({
+      minutes: prefs.focus.focusMinutes ?? 25,
+      date: todayISO(),
+      label: "Deep work",
+    });
+  }
 
   if (sessions.loading && !sessions.loaded) {
     return <ModulePage icon={Timer} title="Focus Studio" subtitle="A quiet space for intentional work and recovery." action={null}>Loading…</ModulePage>;
@@ -108,43 +86,12 @@ export function FocusStudioView() {
             Deep work session
           </h2>
 
-          <div className="mt-[clamp(24px,5vh,56px)] flex flex-col items-center">
-            <span className="text-[clamp(56px,7vw,88px)] font-bold leading-none tracking-tight text-foreground">
-              {formatClock(remaining)}
-            </span>
-            <span className="mt-5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
-              Focus · {prefs.focus.focusMinutes} minute session
-            </span>
-            <div className="mt-5 w-full max-w-[520px]">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-track">
-                <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-500"
-                  style={{ width: `${Math.round(((focusSeconds - remaining) / focusSeconds) * 100)}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="mt-[clamp(20px,3.5vh,36px)] flex flex-wrap items-center justify-center gap-4">
-              <Button
-                size="sm"
-                className="min-w-[150px]"
-                onClick={() => setRunning((value) => !value)}
-                disabled={remaining === 0}
-              >
-                {running ? "Pause session" : remaining === focusSeconds ? "Start focus" : "Resume session"}
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  setRunning(false);
-                  setRemaining(focusSeconds);
-                }}
-              >
-                Reset
-              </Button>
-            </div>
-          </div>
+          <FocusTimer
+            focusSeconds={focusSeconds}
+            focusMinutes={prefs.focus.focusMinutes ?? 25}
+            ambientSounds={prefs.focus.ambientSounds}
+            onComplete={handleFocusComplete}
+          />
 
           <div className="mt-[clamp(24px,4.5vh,44px)] h-px w-full bg-line/40" />
 
