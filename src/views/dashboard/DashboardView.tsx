@@ -2,6 +2,7 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
+import { LiveTimeTerminal } from "@/components/common/LiveTimeTerminal";
 import { useItems } from "@/hooks/useItems";
 import { usePreferences } from "@/hooks/usePreferences";
 import { loadSession } from "@/services/session";
@@ -288,6 +289,8 @@ export function DashboardView() {
 
         {/* Right column */}
         <div className="flex flex-col gap-6">
+          <LiveTimeTerminal />
+
           <section className="rounded-card border border-line bg-surface px-7 py-6">
             <h2 className="text-base font-semibold text-foreground">
               Focus session

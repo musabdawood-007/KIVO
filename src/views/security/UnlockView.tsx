@@ -38,7 +38,7 @@ function initialsOf(name: string): string {
  */
 export function UnlockView() {
   const navigate = useNavigate();
-  const { prefs } = usePreferences();
+  const { prefs, loaded } = usePreferences();
   const [signingIn, setSigningIn] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -48,9 +48,21 @@ export function UnlockView() {
 
   /** Mirrored Google profile (kept by the app after sign-in). */
   const session = loadSession();
+
+  // Wait for the stored preferences (lock method) before deciding which
+  // lock gate to show — otherwise a "none" default flashes on first paint.
+  if (!loaded) {
+    return (
+      <AuthLayout>
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <p className="text-[13px] text-muted">Loading preferences…</p>
+        </div>
+      </AuthLayout>
+    );
+  }
+
   /** No lock configured → account card + one Unlock button, no verification. */
   const noLock = prefs.lockMethod === "none";
-
   /** App lock is usable only after the setup ran in the Security Center. */
   const appLockSelected = prefs.lockMethod === "app_lock";
   const appLockReady = appLockSelected && prefs.appLockPinHash.length > 0;

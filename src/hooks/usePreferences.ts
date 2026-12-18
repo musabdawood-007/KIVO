@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import {
   getPreferences,
@@ -17,17 +17,25 @@ import type { Preferences } from "@shared/types";
 export function usePreferences(): {
   prefs: Preferences;
   set: (patch: Partial<Preferences>) => void;
+  loaded: boolean;
 } {
   const prefs = useSyncExternalStore(
     subscribePreferences,
     getPreferences,
     getPreferences,
   );
+  const [loaded, setLoaded] = useState(false);
 
   // Pull the account's stored preferences once the session is known.
   useEffect(() => {
-    void loadPreferencesFromDb();
+    let cancelled = false;
+    void loadPreferencesFromDb().then(() => {
+      if (!cancelled) setLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  return { prefs, set: setPreferences };
+  return { prefs, set: setPreferences, loaded };
 }
