@@ -1,6 +1,6 @@
 [package]
 name = "kivo"
-version = "0.1.1"
+version = "0.1.2"
 description = "KIVO — local-first productivity workspace (desktop)"
 authors = ["Musab Dawood"]
 edition = "2021"

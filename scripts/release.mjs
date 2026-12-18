@@ -47,7 +47,18 @@ editFile("src-tauri/Cargo.toml", semverCargo, (s) =>
 );
 console.log(`release: version → ${version}`);
 
-// --- 2. Signing credentials ----------------------------------------------
+// --- 2. Load .env into process env (release builds must bake the values) --
+const envPath = join(root, ".env");
+if (existsSync(envPath)) {
+  for (const line of readFileSync(envPath, "utf8").split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (match) {
+      process.env[match[1]] = match[2];
+    }
+  }
+}
+
+// --- 3. Signing credentials ----------------------------------------------
 const keyPath = join(homedir(), ".tauri", "kivo.key");
 const passPath = join(homedir(), ".tauri", "kivo.key.pass");
 if (!existsSync(keyPath) || !existsSync(passPath)) {
