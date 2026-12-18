@@ -45,6 +45,12 @@ const semverCargo = /name = "kivo"\r?\nversion = "[^"]+"/;
 editFile("src-tauri/Cargo.toml", semverCargo, (s) =>
   s.replace(semverCargo, `name = "kivo"\nversion = "${version}"`),
 );
+// Keep the shared APP_VERSION (shown in the About section) in sync.
+editFile(
+  "shared/constants/index.ts",
+  /export const APP_VERSION = "[^"]+"/,
+  (s) => s.replace(/export const APP_VERSION = "[^"]+"/, `export const APP_VERSION = "${version}"`),
+);
 console.log(`release: version → ${version}`);
 
 // --- 2. Load .env into process env (release builds must bake the values) --
